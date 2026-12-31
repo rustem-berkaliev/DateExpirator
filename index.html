@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111512">
+  <meta name="description" content="Рассчитайте дату окончания срока или крайний день для действия.">
+  <title>DateExpirator — калькулятор сроков</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./getExp.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="intro">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">↗</span> DateExpirator</div>
+      <h1>Калькулятор сроков</h1>
+    </header>
+
+    <div class="workspace">
+      <section class="panel calculator" aria-label="Расчёт срока">
+        <form id="calculator" novalidate>
+          <fieldset class="mode">
+            <legend>Что рассчитать</legend>
+            <div class="switch">
+              <label><input type="radio" name="operation" value="+" checked><span>Дата окончания</span></label>
+              <label><input type="radio" name="operation" value="-"><span>Дата для действия</span></label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label id="date-label" for="date">Начальная дата</label>
+            <div class="date-field">
+              <input id="date" name="date" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" aria-describedby="date-error" autocomplete="off" required>
+              <button id="open-calendar" class="calendar-button" type="button" aria-label="Открыть календарь" aria-haspopup="dialog">
+                <span class="calendar-icon" aria-hidden="true"></span>
+              </button>
+            </div>
+            <p id="date-error" class="error" hidden></p>
+          </div>
+
+          <fieldset class="field">
+            <legend>Интервал</legend>
+            <div class="interval">
+              <label><span>Годы</span><input name="years" type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0" aria-describedby="interval-error"></label>
+              <label><span>Месяцы</span><input name="months" type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0" aria-describedby="interval-error"></label>
+              <label><span>Недели</span><input name="weeks" type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0" aria-describedby="interval-error"></label>
+              <label><span>Дни</span><input name="days" type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0" aria-describedby="interval-error"></label>
+            </div>
+            <p id="interval-error" class="error" hidden></p>
+          </fieldset>
+
+          <div class="field">
+            <label for="comment">Комментарий <span class="muted">(необязательно)</span></label>
+            <input id="comment" name="comment" type="text" maxlength="160" placeholder="Например, гарантия на ноутбук">
+          </div>
+
+          <button class="primary" type="submit">Рассчитать <span aria-hidden="true">↗</span></button>
+        </form>
+      </section>
+
+      <div class="records">
+        <section class="panel result" aria-labelledby="result-title" tabindex="-1">
+          <h2 id="result-title">Результат</h2>
+          <div id="result" aria-live="polite">
+            <p id="result-date" class="result-date">—</p>
+            <p id="result-detail">Здесь появится рассчитанная дата.</p>
+          </div>
+          <p id="storage-error" class="error" role="status" hidden></p>
+        </section>
+
+        <section class="panel history" aria-labelledby="history-title">
+          <h2 id="history-title" tabindex="-1">История</h2>
+          <p class="history-note">Сохраняется в этом браузере.</p>
+          <p id="empty-history" class="empty-history">Пока нет расчётов.</p>
+          <ol id="history-list" hidden></ol>
+          <button id="clear-history" class="secondary history-clear" type="button" aria-haspopup="dialog" disabled>Очистить историю</button>
+          <p id="history-status" class="history-status" role="status"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="calendar" aria-labelledby="calendar-title">
+    <div class="calendar-header">
+      <h2 id="calendar-title">Выберите дату</h2>
+      <form method="dialog"><button class="icon-button" aria-label="Закрыть календарь">×</button></form>
+    </div>
+    <div class="calendar-controls">
+      <button id="previous-month" class="icon-button" type="button" aria-label="Предыдущий месяц">‹</button>
+      <select id="calendar-month" aria-label="Месяц"></select>
+      <input id="calendar-year" type="number" inputmode="numeric" min="1" max="9999" aria-label="Год">
+      <button id="next-month" class="icon-button" type="button" aria-label="Следующий месяц">›</button>
+    </div>
+    <div class="calendar-grid calendar-weekdays" aria-hidden="true">
+      <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+    </div>
+    <div id="calendar-days" class="calendar-grid" role="group" aria-label="Дни месяца"></div>
+  </dialog>
+
+  <dialog id="clear-history-dialog" aria-labelledby="clear-history-title" aria-describedby="clear-history-detail">
+    <h2 id="clear-history-title">Очистить историю?</h2>
+    <p id="clear-history-detail">Все сохранённые в этом браузере расчёты будут удалены.</p>
+    <form class="dialog-actions" method="dialog">
+      <button class="secondary" type="submit" autofocus>Отмена</button>
+      <button id="confirm-clear-history" class="secondary danger" type="button">Очистить</button>
+    </form>
+  </dialog>
+</body>
+</html>
