@@ -4,6 +4,10 @@ const form = document.querySelector('#calculator');
 const dateField = form.elements.date;
 const commentField = form.elements.comment;
 const intervalFields = [form.elements.years, form.elements.months, form.elements.weeks, form.elements.days];
+const expressionForm = document.querySelector('#expression-calculator');
+const expressionField = expressionForm.elements.expression;
+const expressionComment = expressionForm.elements.comment;
+const expressionError = document.querySelector('#expression-error');
 const dateError = document.querySelector('#date-error');
 const intervalError = document.querySelector('#interval-error');
 const storageError = document.querySelector('#storage-error');
@@ -16,6 +20,38 @@ const clearHistoryButton = document.querySelector('#clear-history');
 const clearHistoryDialog = document.querySelector('#clear-history-dialog');
 const historyStatus = document.querySelector('#history-status');
 const historyKey = 'date-expirator.history.v1';
+const intervalUnits = ['y', 'm', 'w', 'd'];
+const dateRangeError = 'Результат выходит за диапазон дат от 0001 до 9999 года.';
+
+const calculatorTabs = Array.from(document.querySelectorAll('.calculator-tabs button'));
+
+function selectCalculatorTab(selectedTab) {
+  for (const tab of calculatorTabs) {
+    const active = tab === selectedTab;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+  }
+}
+
+for (const [index, tab] of calculatorTabs.entries()) {
+  tab.addEventListener('click', () => selectCalculatorTab(tab));
+  tab.addEventListener('keydown', (event) => {
+    const last = calculatorTabs.length - 1;
+    const destinations = {
+      ArrowLeft: index === 0 ? last : index - 1,
+      ArrowRight: index === last ? 0 : index + 1,
+      Home: 0,
+      End: last,
+    };
+    const next = calculatorTabs[destinations[event.key]];
+    if (!next) return;
+
+    event.preventDefault();
+    selectCalculatorTab(next);
+    next.focus();
+  });
+}
 
 function calendarDate(year, month, day) {
   const date = new Date();
@@ -202,6 +238,24 @@ function revealResult() {
   }
 }
 
+function calculateDate(start, operation, [years, months, weeks, days]) {
+  const direction = operation === '+' ? 1 : -1;
+  const totalDays = weeks * 7 + days;
+  const interval = `${years * direction}y ${months * direction}m ${totalDays * direction}d`;
+  const result = addInterval(start, interval);
+  const year = result.getFullYear();
+  return year >= 1 && year <= 9999 ? result : null;
+}
+
+function showCalculation(entry, fields) {
+  resultDate.textContent = entry.date;
+  resultDetail.textContent = entry.detail;
+  saveCalculation(entry);
+
+  for (const field of fields) field.value = '';
+  revealResult();
+}
+
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   clearError(dateError, [dateField]);
@@ -227,29 +281,66 @@ form.addEventListener('submit', (event) => {
   const operation = form.elements.operation.value;
   const labels = ['г.', 'мес.', 'нед.', 'дн.'];
   const amounts = intervalFields.map((field) => Number(field.value));
-  const [years, months, weeks, days] = amounts;
-  const direction = operation === '+' ? 1 : -1;
-  const totalDays = weeks * 7 + days;
-  const interval = `${years * direction}y ${months * direction}m ${totalDays * direction}d`;
-  const result = addInterval(start, interval);
-  if (!Number.isFinite(result.getTime()) || result.getFullYear() < 1 || result.getFullYear() > 9999) {
-    showError(intervalError, intervalFields[0], 'Результат выходит за диапазон дат от 0001 до 9999 года.');
+  const result = calculateDate(start, operation, amounts);
+  if (!result) {
+    showError(intervalError, intervalFields[0], dateRangeError);
     return;
   }
 
   const description = amounts.map((amount, index) => amount ? `${amount} ${labels[index]}` : '')
     .filter(Boolean).join(' ') || '0 дн.';
-  const entry = {
+  showCalculation({
     date: dateText(result),
     detail: `${dateField.value} ${operation === '-' ? '−' : '+'} ${description}`,
     comment: commentField.value.trim(),
-  };
-  resultDate.textContent = entry.date;
-  resultDetail.textContent = entry.detail;
-  saveCalculation(entry);
+  }, [dateField, ...intervalFields, commentField]);
+});
 
-  for (const field of [dateField, ...intervalFields, commentField]) field.value = '';
-  revealResult();
+expressionField.addEventListener('input', () => clearError(expressionError, [expressionField]));
+
+expressionForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  clearError(expressionError, [expressionField]);
+
+  const expression = expressionField.value.trim();
+  if (expression.length > 120) {
+    showError(expressionError, expressionField, 'Выражение должно быть не длиннее 120 символов.');
+    return;
+  }
+
+  const match = /^(\d{2}\.\d{2}\.\d{4})\s*([+−-])\s*((?:\d{1,6}\s*[ymwd]\s*)+)$/i.exec(expression);
+  if (!match) {
+    showError(expressionError, expressionField, 'Введите дату, знак + или − и интервал. Например, 20.12.2026 − 3w.');
+    return;
+  }
+
+  const [, date, operation, interval] = match;
+  const start = readDate(date);
+  if (!start) {
+    showError(expressionError, expressionField, 'Введите существующую дату в формате ДД.ММ.ГГГГ.');
+    return;
+  }
+
+  const amounts = [0, 0, 0, 0];
+  for (const [, value, unit] of interval.toLowerCase().matchAll(/(\d+)\s*([ymwd])/g)) {
+    amounts[intervalUnits.indexOf(unit)] += Number(value);
+  }
+  if (amounts.some((amount) => amount > 999999)) {
+    showError(expressionError, expressionField, 'Сумма по каждой единице интервала должна быть от 0 до 999 999.');
+    return;
+  }
+
+  const result = calculateDate(start, operation, amounts);
+  if (!result) {
+    showError(expressionError, expressionField, dateRangeError);
+    return;
+  }
+
+  showCalculation({
+    date: dateText(result),
+    detail: expression,
+    comment: expressionComment.value.trim(),
+  }, [expressionField, expressionComment]);
 });
 
 const calendar = document.querySelector('#calendar');

@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#111512">
   <meta name="description" content="Рассчитайте дату окончания срока или крайний день для действия.">
   <title>DateExpirator — калькулятор сроков</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=2">
   <script defer src="./getExp.js"></script>
-  <script defer src="./app.js?v=2"></script>
+  <script defer src="./app.js?v=3"></script>
 </head>
 <body>
   <main class="shell">
@@ -19,44 +19,68 @@
 
     <div class="workspace">
       <section class="panel calculator" aria-label="Расчёт срока">
-        <form id="calculator" novalidate>
-          <fieldset class="mode">
-            <legend>Что рассчитать</legend>
-            <div class="switch">
-              <label><input type="radio" name="operation" value="+" checked><span>Дата окончания</span></label>
-              <label><input type="radio" name="operation" value="-"><span>Дата для действия</span></label>
+        <div class="calculator-tabs" role="tablist" aria-label="Способ ввода">
+          <button id="fields-tab" type="button" role="tab" aria-selected="true" aria-controls="fields-panel">По полям</button>
+          <button id="expression-tab" type="button" role="tab" aria-selected="false" aria-controls="expression-panel" tabindex="-1">Выражение</button>
+        </div>
+        <div id="fields-panel" role="tabpanel" aria-labelledby="fields-tab">
+          <form id="calculator" novalidate>
+            <fieldset class="mode">
+              <legend>Что рассчитать</legend>
+              <div class="switch">
+                <label><input type="radio" name="operation" value="+" checked><span>Дата окончания</span></label>
+                <label><input type="radio" name="operation" value="-"><span>Дата для действия</span></label>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label id="date-label" for="date">Начальная дата</label>
+              <div class="date-field">
+                <input id="date" name="date" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" aria-describedby="date-error" autocomplete="off" required>
+                <button id="open-calendar" class="calendar-button" type="button" aria-label="Открыть календарь" aria-haspopup="dialog">
+                  <span class="calendar-icon" aria-hidden="true"></span>
+                </button>
+              </div>
+              <p id="date-error" class="error" hidden></p>
             </div>
-          </fieldset>
 
-          <div class="field">
-            <label id="date-label" for="date">Начальная дата</label>
-            <div class="date-field">
-              <input id="date" name="date" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" aria-describedby="date-error" autocomplete="off" required>
-              <button id="open-calendar" class="calendar-button" type="button" aria-label="Открыть календарь" aria-haspopup="dialog">
-                <span class="calendar-icon" aria-hidden="true"></span>
-              </button>
+            <fieldset class="field">
+              <legend>Интервал</legend>
+              <div class="interval">
+                <label><span>Годы</span><input name="years" type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0" aria-describedby="interval-error"></label>
+                <label><span>Месяцы</span><input name="months" type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0" aria-describedby="interval-error"></label>
+                <label><span>Недели</span><input name="weeks" type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0" aria-describedby="interval-error"></label>
+                <label><span>Дни</span><input name="days" type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0" aria-describedby="interval-error"></label>
+              </div>
+              <p id="interval-error" class="error" hidden></p>
+            </fieldset>
+
+            <div class="field">
+              <label for="comment">Комментарий <span class="muted">(необязательно)</span></label>
+              <input id="comment" name="comment" type="text" maxlength="160" placeholder="Например, гарантия на ноутбук">
             </div>
-            <p id="date-error" class="error" hidden></p>
-          </div>
 
-          <fieldset class="field">
-            <legend>Интервал</legend>
-            <div class="interval">
-              <label><span>Годы</span><input name="years" type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0" aria-describedby="interval-error"></label>
-              <label><span>Месяцы</span><input name="months" type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0" aria-describedby="interval-error"></label>
-              <label><span>Недели</span><input name="weeks" type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0" aria-describedby="interval-error"></label>
-              <label><span>Дни</span><input name="days" type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0" aria-describedby="interval-error"></label>
+            <button class="primary" type="submit">Рассчитать <span aria-hidden="true">↗</span></button>
+          </form>
+        </div>
+
+        <div id="expression-panel" role="tabpanel" aria-labelledby="expression-tab" hidden>
+          <form id="expression-calculator" novalidate>
+            <div class="field">
+              <label for="expression">Выражение</label>
+              <input id="expression" name="expression" type="text" placeholder="20.12.2026 − 3w" aria-describedby="expression-hint expression-error" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+              <p id="expression-hint" class="field-hint">Используйте + или −. y — годы, m — месяцы, w — недели, d — дни.</p>
+              <p id="expression-error" class="error" hidden></p>
             </div>
-            <p id="interval-error" class="error" hidden></p>
-          </fieldset>
 
-          <div class="field">
-            <label for="comment">Комментарий <span class="muted">(необязательно)</span></label>
-            <input id="comment" name="comment" type="text" maxlength="160" placeholder="Например, гарантия на ноутбук">
-          </div>
+            <div class="field">
+              <label for="expression-comment">Комментарий <span class="muted">(необязательно)</span></label>
+              <input id="expression-comment" name="comment" type="text" maxlength="160" placeholder="Например, отмена подписки">
+            </div>
 
-          <button class="primary" type="submit">Рассчитать <span aria-hidden="true">↗</span></button>
-        </form>
+            <button class="primary" type="submit">Рассчитать <span aria-hidden="true">↗</span></button>
+          </form>
+        </div>
       </section>
 
       <div class="records">
