@@ -79,12 +79,16 @@ dateField.addEventListener('input', (event) => {
   clearError(dateError, [dateField]);
 });
 
+function updateOperationLabels() {
+  const countsForward = form.elements.operation.value === '+';
+  document.querySelector('#date-label').textContent = countsForward ? 'Начальная дата' : 'Дата окончания';
+  commentField.placeholder = countsForward ? 'Например, гарантия на ноутбук' : 'Например, отмена подписки';
+}
+
 form.addEventListener('change', (event) => {
-  if (event.target.name === 'operation') {
-    document.querySelector('#date-label').textContent =
-      form.elements.operation.value === '+' ? 'Начальная дата' : 'Дата окончания';
-  }
+  if (event.target.name === 'operation') updateOperationLabels();
 });
+window.addEventListener('pageshow', updateOperationLabels);
 
 for (const field of intervalFields) {
   field.addEventListener('input', () => clearError(intervalError, intervalFields));
