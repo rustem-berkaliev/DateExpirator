@@ -240,8 +240,7 @@ function revealResult() {
 
 function calculateDate(start, operation, [years, months, weeks, days]) {
   const direction = operation === '+' ? 1 : -1;
-  const totalDays = weeks * 7 + days;
-  const interval = `${years * direction}y ${months * direction}m ${totalDays * direction}d`;
+  const interval = `${years * direction}y ${months * direction}m ${weeks * direction}w ${days * direction}d`;
   const result = addInterval(start, interval);
   const year = result.getFullYear();
   return year >= 1 && year <= 9999 ? result : null;

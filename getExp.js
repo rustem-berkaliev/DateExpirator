@@ -1,6 +1,6 @@
 /**
- * Парсит строку интервала вида "1y 2m 3d" и возвращает объект с компонентами
- * @param {string} interval - строка интервала (например, "1y 2m 3d" или "-1y -2m")
+ * Парсит интервал, переводя недели в дни и прибавляя их к числу дней
+ * @param {string} interval - строка интервала (например, "1y 2m 3w 4d" или "-1w -2d")
  * @returns {{years: number, months: number, days: number}}
  */
 function parseInterval(interval) {
@@ -8,11 +8,13 @@ function parseInterval(interval) {
 
   const yearMatch = interval.match(/(-?\d+)y/);
   const monthMatch = interval.match(/(-?\d+)m/);
+  const weekMatch = interval.match(/(-?\d+)w/);
   const dayMatch = interval.match(/(-?\d+)d/);
 
   if (yearMatch) result.years = parseInt(yearMatch[1], 10);
   if (monthMatch) result.months = parseInt(monthMatch[1], 10);
   if (dayMatch) result.days = parseInt(dayMatch[1], 10);
+  if (weekMatch) result.days += parseInt(weekMatch[1], 10) * 7;
 
   return result;
 }
@@ -20,7 +22,7 @@ function parseInterval(interval) {
 /**
  * Добавляет интервал к дате
  * @param {Date} date - исходная дата
- * @param {string} interval - интервал в формате "1y 2m 3d"
+ * @param {string} interval - интервал в формате "1y 2m 3w 4d"
  * @returns {Date} новая дата
  */
 function addInterval(date, interval) {
@@ -72,12 +74,12 @@ if (typeof module !== 'undefined' && require.main === module) {
   const args = process.argv.slice(2);
 
   if (args.length < 3) {
-    console.log('Использование: node date-interval.js <дата> <операция> <интервал>');
-    console.log('Пример: node date-interval.js 01.01.2026 + 1y');
-    console.log('Пример: node date-interval.js 01.01.2026 - 1m 15d');
+    console.log('Использование: node getExp.js <дата> <операция> <интервал>');
+    console.log('Пример: node getExp.js 01.01.2026 + 1y');
+    console.log('Пример: node getExp.js 01.01.2026 - 1m 2w 1d');
     console.log('\nФормат даты: DD.MM.YYYY');
-    console.log('Формат интервала: [число]y [число]m [число]d');
-    console.log('  y - годы, m - месяцы, d - дни');
+    console.log('Формат интервала: [число]y [число]m [число]w [число]d');
+    console.log('  y - годы, m - месяцы, w - недели, d - дни');
     console.log('Операции: + (добавить), - (вычесть)');
     process.exit(1);
   }
